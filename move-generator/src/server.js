@@ -14,25 +14,61 @@ const { MoveGenerator } = grpc.loadPackageDefinition(definition).chess.movegen.v
 // Turn the errors of chess.js into gRPC status codes.
 // FINIS TUT-03
 
+function toGrpcError(error) {
+  if (error instanceof InvalidInput) return { code: grpc.status.INVALID_ARGUMENT, details: error.message };
+  if (error instanceof GameOver) return { code: grpc.status.FAILED_PRECONDITION, details: error.message };
+  return { code: grpc.status.INTERNAL, details: error.message || "Internal server error" };
+}
 const server = new grpc.Server();
 
 server.addService(MoveGenerator.service, {
   LegalMoves: (call, callback) => {
     // INCIPIT TUT-03
-    // Answer with the legal moves of the position, optionally of a single piece.
-    // FINIS TUT-03
+    try {
+    const { fen, from } = call.request;
+    const moves = legalMoves(fen, from);
+    callback(null, { moves });
+    } catch (error) {
+      callback(toGrpcError(error));
+    }
   },
 
   ValidateMove: (call, callback) => {
     // INCIPIT TUT-03
-    // Answer whether the move is legal and, if it is, with the position after it.
-    // FINIS TUT-03
+    try{
+    const { fen, move } = call.request;
+    const position = validateMove(fen, move);
+    if (position === null) {
+      callback(null, { legal: false });
+      return;
+    }
+    callback(null, {
+      legal: true,
+      fen: position.fen,
+      in_check: position.in_check,
+      status: position.status,
+    });
+  }
+    catch (error) {
+      callback(toGrpcError(error));
+    }
   },
 
   EngineMove: (call, callback) => {
     // INCIPIT TUT-03
-    // Answer with the move of the engine and the position after it.
-    // FINIS TUT-03
+    try{
+    const { fen, depth } = call.request;
+    const result = engineMove(fen, depth);
+    callback(null, {
+      move: result.move,
+      fen: result.position.fen,
+      in_check: result.position.in_check,
+      status: result.position.status,
+    });
+    }
+    catch (error) {
+      callback(toGrpcError(error));
+    }
   },
 });
 

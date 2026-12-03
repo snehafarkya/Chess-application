@@ -17,7 +17,7 @@ class FenError extends Error {
   }
 }
 
-export { FenError };
+export { FenError, MoveGeneratorError };
 
 // More beautiful error messages, i.e. the error squiggles appear under the offending character.
 // The message points at the wrong characters with a marker line:
@@ -27,17 +27,10 @@ export { FenError };
 //     rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KK - 0 1
 //                                                    ^
 //
-// class FenError extends Error {
-//   constructor(fen, { at, length = 1, expected, found = null }) {
-//     const shown = found === null ? "the end of the FEN" : `"${found}"`;
-//     const marker = " ".repeat(at) + "^".repeat(length);
-//     super(`Invalid FEN: expected ${expected}, but found ${shown}\n\n  ${fen}\n  ${marker}`);
-//     this.name = "FenError";
-//     this.fen = fen;
-//     this.at = at;
-//     this.length = length;
-//     this.expected = expected;
-//     this.found = found ?? "the end of the FEN";
-//     this.marker = marker;
-//   }
-// }
+class MoveGeneratorError extends Error {
+  constructor(message, status) {
+    super(message);
+    this.name = "MoveGeneratorError";
+    this.status = status;
+  }
+}

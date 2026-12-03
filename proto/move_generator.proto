@@ -8,8 +8,8 @@ package chess.movegen.v1;
 // FINIS TUT-03
 
 message Move{
-    starting from = 1;
-    starting to = 2;
+    string from = 1;
+    string to = 2;
     optional string promotion = 3;
 }
 message LegalMovesRequest{
@@ -20,21 +20,21 @@ message LegalMovesResponse{
     // Reusing previously defined msg
     repeated Move moves = 1;
 }
-message ValidateMovesRequest{
+message ValidateMoveRequest{
     string fen = 1;
     Move move =2;
 }
-message ValidateMovesResponse{
+message ValidateMoveResponse{
     bool legal=1;
     string fen =2;
     bool in_check=3;
     string status = 4;
 }
-message EngineMovesRequest{
+message EngineMoveRequest{
     string fen = 1;
     optional int32 depth =2;
 }
-message EngineMovesResponse{
+message EngineMoveResponse{
     Move move=1;
     string fen =2;
     bool in_check=3;
