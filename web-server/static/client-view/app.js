@@ -1,6 +1,6 @@
 const gamesUrl = "/api/games";
-const WARNING_AFTER_SECONDS=10;
-const TIME_LIMIT_SECONDS=20;
+const WARNING_AFTER_SECONDS=60;
+const TIME_LIMIT_SECONDS=90;
 const main = document.createElement("main");
 const controls = document.createElement("section");
 const title = document.createElement("h1");
