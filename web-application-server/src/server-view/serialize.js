@@ -24,7 +24,14 @@ export function serializePiece(piece, square) {
     square: square,
   };
 }
-
+export function serializeGame(game) {
+  return {
+    id: game.id,
+    ...serializeBoard(game.board),
+    status: game.status,
+    lastMove: game.lastMove,
+  };
+}
 export function serializeError(error) {
   return {
     error: error.message,

@@ -17,16 +17,33 @@ class FenError extends Error {
   }
 }
 
-export { FenError, MoveGeneratorError };
+class GameNotFoundError extends Error {
+  constructor(id) {
+    super(`Game "${id}" was not found`);
+    this.name = "GameNotFoundError";
+  }
+}
 
-// More beautiful error messages, i.e. the error squiggles appear under the offending character.
-// The message points at the wrong characters with a marker line:
-//
-//   Invalid FEN: expected a space, but found "K"
-//
-//     rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KK - 0 1
-//                                                    ^
-//
+class IllegalMoveError extends Error {
+  constructor(message = "The move is illegal") {
+    super(message);
+    this.name = "IllegalMoveError";
+  }
+}
+class GameFinishedError extends Error {
+  constructor(message = "The game is already finished") {
+    super(message);
+    this.name = "GameFinishedError";
+  }
+}
+
+class InvalidBodyError extends Error {
+  constructor(message = "The request body must be a JSON object") {
+    super(message);
+    this.name = "InvalidBodyError";
+  }
+}
+
 class MoveGeneratorError extends Error {
   constructor(message, status) {
     super(message);
@@ -34,3 +51,11 @@ class MoveGeneratorError extends Error {
     this.status = status;
   }
 }
+export {
+  FenError,
+  GameNotFoundError,
+  IllegalMoveError,
+  GameFinishedError,
+  InvalidBodyError,
+  MoveGeneratorError
+};

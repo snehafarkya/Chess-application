@@ -1,0 +1,421 @@
+/* Theme */
+:root {
+  --light-square: #ebecd0;
+  --dark-square: #739552;
+  --selected: #f5f682;
+  --last-move: #b9ca43;
+  --target: rgb(0 0 0 / 0.22);
+  --error: #ff7b88;
+  --panel: rgb(255 255 255 / 0.05);
+  --text: #f1f3ee;
+  --muted: #a3aa9c;
+  --border: rgb(255 255 255 / 0.1);
+  --accent: #81b64c;
+  --accent-hover: #95c95f;
+  font-family: Inter, system-ui, -apple-system, sans-serif;
+  color: var(--text);
+  background: #161a14;
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 2rem;
+  background: radial-gradient(circle at 20% 0%, #2c3a22 0%, #161a14 55%);
+}
+
+/* Layout */
+main {
+  display: grid;
+  grid-template-columns: 20rem minmax(0, 1fr);
+  gap: 2rem;
+  align-items: center;
+  width: min(100%, calc(100vh + 18rem), 68rem);
+}
+
+main > section {
+  padding: 1.75rem;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 1.25rem;
+  box-shadow: 0 20px 50px rgb(0 0 0 / 0.35);
+  backdrop-filter: blur(12px);
+}
+
+h1 {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0 0 1.5rem;
+  font-size: 1.75rem;
+  letter-spacing: -0.02em;
+}
+
+h1::before {
+  content: "♞" / "";
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 0.75rem;
+  background: var(--accent);
+  color: #14200b;
+}
+
+/* Form */
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+input,
+form button {
+  width: 100%;
+  font: inherit;
+  padding: 0.75rem 0.9rem;
+  border-radius: 0.75rem;
+}
+
+input {
+  font-size: 0.85rem;
+  border: 1px solid var(--border);
+  background: rgb(0 0 0 / 0.3);
+  color: var(--text);
+}
+
+form button {
+  border: none;
+  background: var(--accent);
+  color: #14200b;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s, transform 0.15s;
+}
+
+form button:hover:not(:disabled) {
+  background: var(--accent-hover);
+  transform: translateY(-1px);
+}
+
+input:disabled,
+form button:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+
+input:focus-visible,
+form button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Messages and timer */
+#error {
+  margin: 1rem 0 0;
+  padding: 0.75rem;
+  border-radius: 0.75rem;
+  background: rgb(255 70 90 / 0.14);
+  color: var(--error);
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+#error:empty,
+#clock:empty {
+  display: none;
+}
+
+p[aria-live] {
+  margin: 1.25rem 0 0;
+  padding: 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  background: rgb(255 255 255 / 0.06);
+  font-weight: 600;
+  text-align: center;
+}
+
+#clock {
+  margin: 0.75rem 0 0;
+  padding: 0.85rem;
+  border-radius: 0.75rem;
+  background: rgb(0 0 0 / 0.3);
+  font-size: 1.35rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+#clock.warning {
+  background: rgb(255 70 90 / 0.18);
+  color: var(--error);
+  animation: pulse 1s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  50% { opacity: 0.6; }
+}
+
+/* Board */
+#board {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  width: 100%;
+  max-width: max(20rem, calc(100vh - 4rem));
+  justify-self: center;
+  overflow: hidden;
+  border-radius: 1rem;
+  box-shadow:
+    0 0 0 1px var(--border),
+    0 30px 70px rgb(0 0 0 / 0.55);
+}
+
+.square {
+  position: relative;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  padding: 0;
+  border: none;
+  cursor: pointer;
+}
+
+.square:disabled {
+  cursor: default;
+}
+
+.square img {
+  width: 90%;
+  height: 90%;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 2px rgb(0 0 0 / 0.25));
+}
+
+.square.light { background: var(--light-square); }
+.square.dark { background: var(--dark-square); }
+.square.last-move { background: var(--last-move); }
+.square.selected { background: var(--selected); }
+
+.square:hover:not(:disabled) {
+  box-shadow: inset 0 0 0 3px rgb(255 255 255 / 0.65);
+}
+
+.square:focus-visible {
+  outline: 3px solid #1d4ed8;
+  outline-offset: -3px;
+}
+
+/* Legal move: a dot on an empty square, a ring around a capture */
+.square.target::after {
+  content: "";
+  position: absolute;
+  width: 30%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--target);
+}
+
+.square.target:has(img)::after {
+  width: 92%;
+  background: transparent;
+  border: 4px solid var(--target);
+}
+
+/* Square names along the left and bottom edges */
+.square:nth-child(8n + 1)::before,
+.square:nth-child(n + 58)::before {
+  position: absolute;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: rgb(20 30 15 / 0.7);
+}
+
+.square:nth-child(8n + 1)::before {
+  top: 2px;
+  left: 4px;
+}
+
+.square:nth-child(n + 58)::before {
+  bottom: 4px;
+  right: 7px;
+}
+
+.square:nth-child(1)::before { content: "8"; }
+.square:nth-child(9)::before { content: "7"; }
+.square:nth-child(17)::before { content: "6"; }
+.square:nth-child(25)::before { content: "5"; }
+.square:nth-child(33)::before { content: "4"; }
+.square:nth-child(41)::before { content: "3"; }
+.square:nth-child(49)::before { content: "2"; }
+.square:nth-child(57)::before { content: "a1"; }
+.square:nth-child(58)::before { content: "b"; }
+.square:nth-child(59)::before { content: "c"; }
+.square:nth-child(60)::before { content: "d"; }
+.square:nth-child(61)::before { content: "e"; }
+.square:nth-child(62)::before { content: "f"; }
+.square:nth-child(63)::before { content: "g"; }
+.square:nth-child(64)::before { content: "h"; }
+
+/* dialog box  */
+.dialog {
+  color:black;
+  padding: 2rem;
+  border-radius: 1rem;
+  background: white;
+  border: 1px solid #000000;
+  box-shadow: 0 20px 50px rgb(0 0 0 / 0.35);
+}
+.dialog::backdrop {
+  background: rgb(0 0 0 / 0.5);
+}
+.closeButton {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  padding: 2px;
+  background: none;
+  border: none;
+  font-size: 1rem;
+  cursor: pointer;
+  color: red;
+
+}
+/* Phones and narrow windows: title, status, timer, board, then the form */
+@media (max-width: 50rem) {
+  body {
+    display: block;
+    padding: 0.75rem;
+    min-height: 100dvh;
+  }
+
+  main {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.75rem;
+    width: 100%;
+    max-width: 32rem;
+    margin: 0 auto;
+  }
+
+  /* Lets the panel's children be ordered around the board */
+  main > section {
+    display: contents;
+  }
+
+  h1 {
+    order: 1;
+    margin: 0;
+    font-size: 1.4rem;
+  }
+
+  h1::before {
+    width: 2.25rem;
+    height: 2.25rem;
+  }
+
+  p[aria-live],
+  #clock,
+  #error {
+    margin: 0;
+    padding: 0.6rem;
+  }
+
+  p[aria-live] { order: 2; }
+  #clock { order: 3; font-size: 1.15rem; }
+  #error { order: 4; }
+  #board { order: 5; max-width: 100%; border-radius: 0.5rem; }
+  form { order: 6; }
+
+  /* 16px stops iOS from zooming in when the field is tapped */
+  input {
+    font-size: 1rem;
+  }
+
+  input,
+  form button {
+    min-height: 3rem;
+  }
+}
+
+/* Phones held sideways: panel on the left, board fills the height */
+@media (orientation: landscape) and (max-height: 32rem) {
+  body {
+    display: block;
+    padding: 0.5rem;
+    min-height: 100dvh;
+  }
+
+  main {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 0.75rem;
+    width: 100%;
+    max-width: none;
+  }
+
+  main > section {
+    display: block;
+    padding: 0.75rem;
+  }
+
+  h1 {
+    margin: 0 0 0.5rem;
+    font-size: 1.25rem;
+  }
+
+  p[aria-live],
+  #clock,
+  #error {
+    margin: 0.5rem 0 0;
+    padding: 0.4rem;
+  }
+
+  #board {
+    width: calc(100dvh - 1rem);
+    max-width: 60vw;
+  }
+}
+
+/* Touch screens: no hover outline that stays after a tap */
+@media (hover: none) {
+  .square {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .square:hover:not(:disabled) {
+    box-shadow: none;
+  }
+
+  form button:hover:not(:disabled) {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

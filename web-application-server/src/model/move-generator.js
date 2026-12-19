@@ -18,6 +18,46 @@ const client = new MoveGenerator(process.env.MOVE_GENERATOR ?? "127.0.0.1:50051"
 // Convert its parameters into the messages of your contract and the response back into plain values.
 // Turn gRPC status codes into errors of your model.
 // FINIS TUT-03
+
+export class MoveGeneratorErrors extends Error {
+    constructor(message, code) {
+        super(message);
+         this.name = "MoveGeneratorError";
+    this.code = code;
+    }
+}
+function callRpc(method, request) {
+  return new Promise((resolve, reject) => {
+    method.call(client, request, (error, response) => {
+      if (error) {
+        reject(new MoveGeneratorError(error.details || error.message, error.code));
+      } else {
+        resolve(response);
+      }
+    });
+  });
+}
+
+function parseFen(fen) {
+  Board.parse(fen);
+  return fen;
+}
+
+function plainMove(move) {
+return {
+  from: move.from,
+  to: move.to,
+  promotion: move.promotion || null,
+};
+}
+function plainPosition(position) {
+  return {
+    fen: position.fen,
+    inCheck: position.inCheck,
+    status: position.status.toLowerCase().replace("game_status_", ""),
+  };
+}
+
 export function legalMoves(fen, from) {
     Board.parse(fen); // Validate the FEN string before making the gRPC call
     const request = { fen, from };
@@ -41,24 +81,29 @@ export function validateMove(fen, move) {
                 reject(toModelError(error));
                 return;
             }
-        resolve(response);
-
-        })
+              resolve({
+        legal: response.legal,
+        position: response.legal ? plainPosition(response) : null,
+      });
     });
+  });
 }
 
 export function getEngineMove(fen, depth) {
-    Board.parse(fen); // Validate the FEN string before making the gRPC call
-    const request = { fen, depth };
-    return new Promise((resolve,reject)=>{
-        client.EngineMove(request, (error, response) => {
-            if(error){
-                reject(toModelError(error));
-                return;
-            }
-            resolve(response);
-        })
-    })
+  Board.parse(fen);
+  const request = { fen, depth };
+  return new Promise((resolve, reject) => {
+    client.EngineMove(request, (error, response) => {
+      if (error) {
+        reject(toModelError(error));
+        return;
+      }
+      resolve({
+        move: plainMove(response.move),
+        position: plainPosition(response),
+      });
+    });
+  });
 }
 
 function toModelError(error) {
